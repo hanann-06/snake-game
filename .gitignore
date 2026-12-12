@@ -1,0 +1,14 @@
+# Compiled binaries
+*.exe
+*.o
+*.obj
+snake
+snake.exe
+
+# Editor / OS junk
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.out
