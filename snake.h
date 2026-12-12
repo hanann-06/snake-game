@@ -16,4 +16,7 @@ void controlSnake();
 
 extern int direction;
 extern int gameRunning;
+extern int foodX;
+extern int foodY;
+void spawnFood();
 #endif
