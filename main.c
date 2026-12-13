@@ -20,30 +20,6 @@ static void fillCell(HDC dc, int x, int y, COLORREF c) {
     DeleteObject(b);
 }
 
-static void drawBean(HDC dc, int x, int y) {
-    int l = x * CELL + 4, r = (x + 1) * CELL - 4;
-    int t = y * CELL + 2, b = (y + 1) * CELL - 2;
-    int cx = (l + r) / 2, cy = (t + b) / 2;
-
-    HBRUSH brush  = CreateSolidBrush(RGB(139, 90, 43));
-    HPEN outline  = CreatePen(PS_SOLID, 1, RGB(70, 40, 15));
-    HBRUSH oldB   = SelectObject(dc, brush);
-    HPEN oldP     = SelectObject(dc, outline);
-
-    Ellipse(dc, l, t, r, b);                 /* the bean */
-
-    HPEN crease = CreatePen(PS_SOLID, 2, RGB(50, 28, 10));
-    SelectObject(dc, crease);
-    POINT pts[4] = { {cx, t + 3}, {cx + 7, cy - 5}, {cx - 7, cy + 5}, {cx, b - 3} };
-    PolyBezier(dc, pts, 4);                  /* the curved center line */
-
-    SelectObject(dc, oldP);
-    SelectObject(dc, oldB);
-    DeleteObject(crease);
-    DeleteObject(outline);
-    DeleteObject(brush);
-}
-
 static void paint(HWND hwnd) {
     PAINTSTRUCT ps;
     HDC dc = BeginPaint(hwnd, &ps);
@@ -53,21 +29,26 @@ static void paint(HWND hwnd) {
     HBITMAP bmp = CreateCompatibleBitmap(dc, w, h);
     HBITMAP old = SelectObject(mem, bmp);
 
-    HBRUSH bg = CreateSolidBrush(RGB(74, 14, 38));
-    RECT all = { 0, 0, w, h };
-    FillRect(mem, &all, bg);
-    DeleteObject(bg);
+    HBRUSH c1 = CreateSolidBrush(RGB(205, 232, 215));
+HBRUSH c2 = CreateSolidBrush(RGB(190, 222, 202));
+for (int y = 0; y < ROWS; y++)
+    for (int x = 0; x < COLS; x++) {
+        RECT cell = { x * CELL, y * CELL, (x + 1) * CELL, (y + 1) * CELL };
+        FillRect(mem, &cell, ((x + y) % 2) ? c1 : c2);
+    }
+DeleteObject(c1);
+DeleteObject(c2);
+    /* food: red box */
+    fillCell(mem, game.foodX, game.foodY, RGB(220, 30, 40));
 
-    drawBean(mem, game.foodX, game.foodY);
-
-    /* walk the linked list from head to tail */
+    /* snake: walk the linked list from head to tail */
     for (Node *n = game.snake.head; n; n = n->next)
-       fillCell(mem, n->x, n->y,
-         n == game.snake.head ? RGB(255, 105, 180) : RGB(255, 170, 210));
+        fillCell(mem, n->x, n->y,
+                 n == game.snake.head ? RGB(240, 60, 150) : RGB(200, 50, 120));
 
     if (game.gameOver) {
         SetBkMode(mem, TRANSPARENT);
-        SetTextColor(mem, RGB(255, 220, 235));
+        SetTextColor(mem, RGB(40, 40, 90));
         char msg[96];
         sprintf(msg, "GAME OVER - score %d\nPress ENTER to restart", game.score);
         RECT mid = { 0, h / 2 - 20, w, h / 2 + 20 };
