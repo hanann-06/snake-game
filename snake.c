@@ -1,43 +1,39 @@
 #include <stdlib.h>
-#include <time.h>
 #include "snake.h"
 
-int snakeLength;
-int snakeX[100];
-int snakeY[100];
-int foodX;
-int foodY;
-int direction = RIGHT;
-int gameRunning = 1;
-#define BOARD_W 15
-#define BOARD_H 20
-
-void initializeSnake() {
-
-    snakeLength = 3;
-
-    snakeX[0] = 10;
-    snakeX[1] = 9;
-    snakeX[2] = 8;
-
-    snakeY[0] = 5;
-    snakeY[1] = 5;
-    snakeY[2] = 5;
-        srand((unsigned)time(NULL));
-    spawnFood();
+void snake_init(Snake *s) {
+    s->head = s->tail = NULL;
+    s->length = 0;
 }
 
-void spawnFood() {
-    int valid = 0;
-    while (!valid) {
-        foodX = 1 + rand() % (BOARD_W - 2);   /* 1 .. 13 */
-        foodY = 1 + rand() % (BOARD_H - 2);   /* 1 .. 18 */
-        valid = 1;
-        for (int k = 0; k < snakeLength; k++) {
-            if (snakeX[k] == foodX && snakeY[k] == foodY) {
-                valid = 0;
-                break;
-            }
-        }
-    }
+void snake_push_head(Snake *s, int x, int y) {
+    Node *n = malloc(sizeof(Node));
+    if (!n) return;
+    n->x = x; n->y = y;
+    n->prev = NULL;
+    n->next = s->head;
+    if (s->head) s->head->prev = n;
+    else         s->tail = n;
+    s->head = n;
+    s->length++;
+}
+
+void snake_pop_tail(Snake *s) {
+    if (!s->tail) return;
+    Node *t = s->tail;
+    s->tail = t->prev;
+    if (s->tail) s->tail->next = NULL;
+    else         s->head = NULL;
+    free(t);
+    s->length--;
+}
+
+int snake_contains(const Snake *s, int x, int y) {
+    for (Node *n = s->head; n; n = n->next)
+        if (n->x == x && n->y == y) return 1;
+    return 0;
+}
+
+void snake_clear(Snake *s) {
+    while (s->tail) snake_pop_tail(s);
 }

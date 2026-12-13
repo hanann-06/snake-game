@@ -1,22 +1,21 @@
 #ifndef SNAKE_H
 #define SNAKE_H
 
-extern int snakeLength;
-extern int snakeX[100];
-extern int snakeY[100];
+typedef struct Node {
+    int x, y;
+    struct Node *prev, *next;
+} Node;
 
-void initializeSnake();
-void moveSnake();
-void gameLoop();
-void controlSnake();
-#define UP 1
-#define DOWN 2
-#define LEFT 3
-#define RIGHT 4
+typedef struct {
+    Node *head;   /* front of the snake */
+    Node *tail;   /* back of the snake  */
+    int length;
+} Snake;
 
-extern int direction;
-extern int gameRunning;
-extern int foodX;
-extern int foodY;
-void spawnFood();
+void snake_init(Snake *s);
+void snake_push_head(Snake *s, int x, int y);   /* O(1) */
+void snake_pop_tail(Snake *s);                  /* O(1) */
+int  snake_contains(const Snake *s, int x, int y);  /* O(n) */
+void snake_clear(Snake *s);
+
 #endif

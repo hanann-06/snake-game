@@ -1,51 +1,56 @@
-
-#include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
-#include "snake.h"
+#include "loopingthegame.h"
 
-void gameLoop() {
+static void spawn_food(Game *g) {
+    if (g->snake.length >= COLS * ROWS) { g->gameOver = 1; return; }  /* board full */
+    do {
+        g->foodX = rand() % COLS;
+        g->foodY = rand() % ROWS;
+    } while (snake_contains(&g->snake, g->foodX, g->foodY));
+}
 
-    int height = 20;
-    int width = 15;
+void game_reset(Game *g) {
+    snake_clear(&g->snake);
+    snake_init(&g->snake);
+    /* push tail-first so the last one pushed (x=10) is the head */
+    snake_push_head(&g->snake, 8, 8);
+    snake_push_head(&g->snake, 9, 8);
+    snake_push_head(&g->snake, 10, 8);
+    g->dir = g->nextDir = RIGHT;
+    g->score = 0;
+    g->gameOver = 0;
+    spawn_food(g);
+}
 
-    while (gameRunning) {
+void game_set_dir(Game *g, int d) {
+    /* can't reverse into yourself */
+    if ((d == UP    && g->dir == DOWN)  || (d == DOWN  && g->dir == UP) ||
+        (d == LEFT  && g->dir == RIGHT) || (d == RIGHT && g->dir == LEFT))
+        return;
+    g->nextDir = d;
+}
 
-        system("cls");
-        for (int i = 0; i < height; i++) {
+void game_step(Game *g) {
+    if (g->gameOver) return;
+    g->dir = g->nextDir;
 
-            for (int j = 0; j < width; j++) {
+    int nx = g->snake.head->x;
+    int ny = g->snake.head->y;
+    if      (g->dir == UP)    ny--;
+    else if (g->dir == DOWN)  ny++;
+    else if (g->dir == LEFT)  nx--;
+    else                      nx++;
 
-                if (i == 0 || i == height - 1 ||
-                    j == 0 || j == width - 1) {
+    if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) { g->gameOver = 1; return; }
 
-                    printf("#");
-                }
-                else {
+    int eating = (nx == g->foodX && ny == g->foodY);
+    if (!eating) snake_pop_tail(&g->snake);   /* tail moves away unless we grow */
 
-                    int printed = 0;
+    if (snake_contains(&g->snake, nx, ny)) { g->gameOver = 1; return; }
 
-                    for (int k = 0; k < snakeLength; k++) {
-
-                        if (i == snakeY[k] && j == snakeX[k]) {
-                            printf("O");
-                            printed = 1;
-                            break;
-                        }
-                    }
-
-                    if (printed == 0) {
-                        printf(" ");
-                    }
-                }
-            }
-
-            printf("\n");
-        }
-        controlSnake();
-
-moveSnake();
-
-Sleep(300);
+    snake_push_head(&g->snake, nx, ny);
+    if (eating) {
+        g->score++;
+        spawn_food(g);
     }
 }
